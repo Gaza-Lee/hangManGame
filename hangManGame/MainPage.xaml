@@ -1,47 +1,379 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="hangManGame.MainPage">
+             xmlns:local="clr-namespace:hangManGame"
+             xmlns:models="clr-namespace:hangManGame.Models"
+             x:Class="hangManGame.MainPage"
+             x:DataType="local:MainPage">
 
-    <Grid RowDefinitions=".6*, .4*">
-        <VerticalStackLayout Spacing="10">
-            <Label FontAttributes="Bold"
-               HorizontalOptions="Center"
-               Text="{Binding GameStatus}"/>
-            <Image Source="{Binding CurrentImage}"
-                   HeightRequest="200"/>
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style TargetType="Label">
+                <Setter Property="TextColor" Value="#F8FAFC" />
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+            </Style>
 
-            <Label FontSize="40"
-                   HorizontalOptions="Center"
-                   Text="{Binding Spotlight}"
-                   VerticalOptions="Center"/>
+            <Style x:Key="MutedLabel" TargetType="Label">
+                <Setter Property="TextColor" Value="#94A3B8" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
 
-            <Label FontSize="Large"
-                   HorizontalOptions="Center"
-                   Text="{Binding Message}"/>
+            <Style x:Key="PillLabel" TargetType="Label">
+                <Setter Property="TextColor" Value="#E2E8F0" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
 
-            <Button HorizontalOptions="Center"
-                    Text="Reset"
-                    WidthRequest="100"
-                    x:Name="Reset"
-                    Clicked="Reset_Clicked"/>
-        </VerticalStackLayout>
-        <FlexLayout Grid.Row="1"
-                    Wrap="Wrap"
-                    x:Name="LettersContainer"
-                    BindableLayout.ItemsSource="{Binding Letters}"
-                    JustifyContent="SpaceEvenly">
-            <BindableLayout.ItemTemplate>
-                <DataTemplate>
-                    <Button HeightRequest="50"
-                            WidthRequest="50"
-                            BackgroundColor="Navy"
-                            Text="{Binding .}"
-                            Clicked="Button_Clicked"/>
-                </DataTemplate>
-            </BindableLayout.ItemTemplate>
-            
-        </FlexLayout>
+            <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#6366F1" />
+                <Setter Property="TextColor" Value="#FFFFFF" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="MinimumHeightRequest" Value="46" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#1E293B" />
+                <Setter Property="TextColor" Value="#E2E8F0" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="MinimumHeightRequest" Value="46" />
+            </Style>
+
+            <Style x:Key="LetterKeyStyle" TargetType="Button">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="WidthRequest" Value="38" />
+                <Setter Property="HeightRequest" Value="44" />
+                <Setter Property="Margin" Value="2" />
+                <Setter Property="MinimumHeightRequest" Value="40" />
+                <Setter Property="MinimumWidthRequest" Value="38" />
+            </Style>
+
+            <Style x:Key="LevelButtonStyle" TargetType="Button">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="4" />
+                <Setter Property="WidthRequest" Value="88" />
+                <Setter Property="HeightRequest" Value="82" />
+                <Setter Property="Margin" Value="3" />
+            </Style>
+
+            <Style x:Key="CategoryButtonStyle" TargetType="Button">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#FFFFFF" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Padding" Value="8" />
+                <Setter Property="WidthRequest" Value="144" />
+                <Setter Property="HeightRequest" Value="92" />
+                <Setter Property="Margin" Value="4" />
+            </Style>
+
+            <Style x:Key="SmallIconButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#1E293B" />
+                <Setter Property="TextColor" Value="#E2E8F0" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="WidthRequest" Value="40" />
+                <Setter Property="HeightRequest" Value="40" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0B1026" Offset="0" />
+                <GradientStop Color="#111827" Offset="0.55" />
+                <GradientStop Color="#1E1B4B" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- Landing category screen -->
+        <Grid x:Name="CategoryScreen"
+              IsVisible="True"
+              Padding="20,24"
+              RowDefinitions="Auto,*,Auto"
+              RowSpacing="16">
+            <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                <Label Text="HANGMAN QUEST"
+                       FontSize="12"
+                       TextColor="#818CF8"
+                       FontAttributes="Bold"
+                       CharacterSpacing="2"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="Choose a Category"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="Pick a theme and climb endless levels"
+                       Style="{StaticResource MutedLabel}"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <ScrollView Grid.Row="1" VerticalOptions="Center">
+                <FlexLayout Wrap="Wrap"
+                            JustifyContent="Center"
+                            AlignItems="Center"
+                            BindableLayout.ItemsSource="{Binding CategoryItems}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:CategoryItem">
+                            <Button Text="{Binding Label}"
+                                    BackgroundColor="{Binding BackgroundColor}"
+                                    Clicked="Category_Clicked"
+                                    Style="{StaticResource CategoryButtonStyle}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </ScrollView>
+
+            <Label Grid.Row="2"
+                   Text="All categories are unlocked. Complete a level to unlock the next one in that category."
+                   FontSize="12"
+                   TextColor="#94A3B8"
+                   HorizontalTextAlignment="Center" />
+        </Grid>
+
+        <!-- Category level list screen -->
+        <Grid x:Name="LevelsScreen"
+              IsVisible="False"
+              Padding="16,20"
+              RowDefinitions="Auto,*,Auto"
+              RowSpacing="16">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Button Text="&lt;"
+                        Clicked="BackToCategories_Clicked"
+                        Style="{StaticResource SmallIconButtonStyle}"
+                        VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label x:Name="LevelSelectTitle"
+                           Text="Levels"
+                           FontSize="24"
+                           FontAttributes="Bold" />
+                    <Label x:Name="LevelSelectSubtitle"
+                           Text=""
+                           Style="{StaticResource MutedLabel}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <CollectionView x:Name="LevelsCollection"
+                            Grid.Row="1"
+                            ItemsSource="{Binding LevelItems}"
+                            RemainingItemsThreshold="9"
+                            RemainingItemsThresholdReached="Levels_RemainingItemsThresholdReached"
+                            VerticalScrollBarVisibility="Never">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical"
+                                     Span="3"
+                                     HorizontalItemSpacing="6"
+                                     VerticalItemSpacing="6" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:LevelItem">
+                        <Button Text="{Binding Label}"
+                                IsEnabled="{Binding IsUnlocked}"
+                                BackgroundColor="{Binding BackgroundColor}"
+                                TextColor="{Binding TextColor}"
+                                HorizontalOptions="Center"
+                                Clicked="Level_Clicked"
+                                Style="{StaticResource LevelButtonStyle}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Grid.Row="2"
+                   Text="Endless levels — beat each level to unlock the next. Fewer mistakes earn more stars."
+                   FontSize="12"
+                   TextColor="#94A3B8"
+                   HorizontalTextAlignment="Center" />
+        </Grid>
+
+        <!-- Game screen -->
+        <Grid x:Name="GameScreen"
+              IsVisible="False"
+              Padding="16,14"
+              RowDefinitions="Auto,Auto,*,Auto,Auto"
+              RowSpacing="10">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                    <Label Text="HANGMAN QUEST" FontSize="11" TextColor="#818CF8" FontAttributes="Bold" CharacterSpacing="1.5" />
+                    <Label Text="{Binding LevelTitle}" FontSize="22" FontAttributes="Bold" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="End" VerticalOptions="Center">
+                    <Label Text="{Binding ScoreLabel}" FontSize="16" FontAttributes="Bold" TextColor="#A5B4FC" HorizontalTextAlignment="End" />
+                    <Label Text="{Binding BestLabel}" Style="{StaticResource MutedLabel}" HorizontalTextAlignment="End" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Status pills -->
+            <HorizontalStackLayout Grid.Row="1" Spacing="8">
+                <Border BackgroundColor="#172033" Stroke="#334155" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="11,6">
+                    <Label Text="{Binding RoundLabel}" Style="{StaticResource PillLabel}" />
+                </Border>
+                <Border BackgroundColor="#2A1620" Stroke="#7F1D1D" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="11,6">
+                    <Label Text="{Binding MistakesLabel}" Style="{StaticResource PillLabel}" TextColor="#FCA5A5" />
+                </Border>
+                <Border BackgroundColor="#1A1B3A" Stroke="#3730A3" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="11,6">
+                    <Label Text="{Binding HintsLabel}" Style="{StaticResource PillLabel}" TextColor="#C7D2FE" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <!-- Main game card -->
+            <Border x:Name="GameCard" Grid.Row="2" BackgroundColor="#172033" Stroke="#2B3A55" StrokeThickness="1" StrokeShape="RoundRectangle 20" Padding="14">
+                <Grid RowDefinitions="*,Auto,Auto,Auto" RowSpacing="8">
+                    <Image Source="{Binding CurrentImage}"
+                           HeightRequest="130"
+                           Aspect="AspectFit"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+
+                    <Label Grid.Row="1"
+                           Text="{Binding Message}"
+                           FontSize="14"
+                           TextColor="#CBD5E1"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           MinimumHeightRequest="20" />
+
+                    <FlexLayout x:Name="WordTilesContainer"
+                                Grid.Row="2"
+                                Wrap="Wrap"
+                                JustifyContent="Center"
+                                AlignItems="Center"
+                                BindableLayout.ItemsSource="{Binding WordTiles}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:WordTile">
+                                <Border WidthRequest="{Binding TileWidth}"
+                                        HeightRequest="44"
+                                        Margin="2"
+                                        Padding="0"
+                                        StrokeThickness="1"
+                                        Stroke="{Binding BorderBrush}"
+                                        BackgroundColor="{Binding BackgroundColor}"
+                                        StrokeShape="RoundRectangle 8">
+                                    <Label Text="{Binding DisplayText}"
+                                           FontSize="{Binding TileFontSize}"
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding TextColor}"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           HorizontalTextAlignment="Center"
+                                           VerticalTextAlignment="Center" />
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Label Grid.Row="3"
+                           Text="{Binding Clue}"
+                           FontSize="13"
+                           FontAttributes="Italic"
+                           TextColor="#94A3B8"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           MinimumHeightRequest="18" />
+                </Grid>
+            </Border>
+
+            <!-- Letter keyboard -->
+            <FlexLayout Grid.Row="3"
+                        Wrap="Wrap"
+                        JustifyContent="Center"
+                        AlignItems="Center"
+                        BindableLayout.ItemsSource="{Binding Letters}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:LetterButton">
+                        <Button Text="{Binding Letter}"
+                                BackgroundColor="{Binding BackgroundColor}"
+                                TextColor="{Binding TextColor}"
+                                IsEnabled="{Binding IsEnabled}"
+                                Clicked="Letter_Clicked"
+                                Style="{StaticResource LetterKeyStyle}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <!-- Action bar -->
+            <Grid Grid.Row="4" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Text="{Binding HintButtonText}"
+                        IsEnabled="{Binding CanUseHint}"
+                        Clicked="Hint_Clicked"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+                <Button Grid.Column="1"
+                        Text="Retry"
+                        Clicked="Retry_Clicked"
+                        Style="{StaticResource SecondaryButtonStyle}" />
+                <Button Grid.Column="2"
+                        Text="Levels"
+                        Clicked="Levels_Clicked"
+                        Style="{StaticResource SecondaryButtonStyle}" />
+            </Grid>
+        </Grid>
+
+        <!-- Result overlay -->
+        <Grid x:Name="ResultOverlay" IsVisible="False" BackgroundColor="#D9050816" Padding="24">
+            <Border VerticalOptions="Center"
+                    Padding="24"
+                    BackgroundColor="#111827"
+                    Stroke="#334155"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 24">
+                <VerticalStackLayout Spacing="12">
+                    <Label x:Name="ResultTitle"
+                           Text="Level Complete!"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                    <Label x:Name="ResultStars"
+                           Text="★★★"
+                           FontSize="42"
+                           TextColor="#FBBF24"
+                           HorizontalOptions="Center" />
+                    <Label x:Name="ResultDetails"
+                           Text=""
+                           FontSize="15"
+                           TextColor="#CBD5E1"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                    <Button x:Name="NextButton"
+                            Text="Next Level"
+                            Clicked="NextLevel_Clicked"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,6,0,0" />
+                    <Button Text="Retry Level"
+                            Clicked="Retry_Clicked"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button Text="Back to Levels"
+                            Clicked="Levels_Clicked"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </Grid>
-
 </ContentPage>
